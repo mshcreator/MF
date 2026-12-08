@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حكاية الضرب بالأصابع التفاعلية</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط تجوال العربي الجميل والمناسب للأطفال -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #fef3c7 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* تنسيق وحركة الأصابع عند الطي والفتح */
+        .finger-group {
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-box: fill-box;
+            transform-origin: bottom center;
+        }
+
+        .finger-group:hover .finger-shape {
+            filter: brightness(0.95);
+        }
+
+        /* حالة الإصبع المطوي (النائم) */
+        .finger-group.folded {
+            transform: scaleY(0.48) translateY(18px);
+        }
+
+        .finger-group.folded .finger-shape {
+            fill: #f59e0b;
+            stroke: #b45309;
+        }
+
+        .finger-group.folded .finger-label {
+            fill: #ffffff;
+            transform: scaleY(2.1);
+        }
+
+        /* رموز النوم والصحو فوق الأصابع */
+        .finger-status {
+            transition: transform 0.35s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+            pointer-events: none;
+            font-size: 13px;
+        }
+
+        .finger-group.folded .finger-status {
+            transform: scaleY(2.1);
+        }
+
+        .finger-label {
+            transition: transform 0.35s ease, fill 0.3s ease;
+            transform-box: fill-box;
+            transform-origin: center;
+            pointer-events: none;
+        }
+
+        /* تأثيرات الأزرار ثلاثية الأبعاد */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* اهتزاز خفيف عند الخطأ */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* ظهور ناعم للنوافذ */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* تنسيق الطباعة للشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-print-area, #certificate-print-area * {
+                visibility: visible;
+            }
+            #certificate-print-area {
+                position: fixed;
+                inset: 0;
+                margin: auto;
+                width: 100%;
+                max-width: 800px;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-6">
+
+    <!-- ترويسة المدرسة الرسمية -->
+    <div class="w-full max-w-4xl bg-gradient-to-l from-sky-800 via-sky-700 to-indigo-800 text-white rounded-3xl shadow-md px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm border-2 border-sky-300">
+        <div class="flex items-center gap-2 font-black">
+            <span class="text-lg">🏫</span>
+            <span>مدرسة الإبداع للطفولة المبكرة</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5 font-bold text-sky-100">
+            <span>👩‍🏫 المعلمة: <strong class="text-amber-300">فاطمة شنيمر</strong></span>
+            <span>👩‍💼 مديرة المدرسة: <strong class="text-amber-300">غادة أبو راسين</strong></span>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي: العنوان، النقاط، لوحة المتعلمين، والشهادة -->
+    <header class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-lg p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 border-2 border-sky-200">
+        <div class="flex items-center gap-3">
+            <div class="bg-amber-400 text-white p-2.5 rounded-2xl shadow-md text-2xl">
+                🖐️
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-black text-sky-900">حكاية الضرب بالأصابع</h1>
+                <p class="text-xs sm:text-sm text-slate-500 font-bold">المتعلم المبدع: <span id="current-student-badge" class="text-sky-700 underline cursor-pointer" onclick="openNameModal()">اضغط لكتابة اسمك</span></p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- زر لوحة المتعلمين -->
+            <button type="button" onclick="toggleLeaderboardModal(true)" class="btn-3d bg-indigo-500 hover:bg-indigo-600 text-white font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
+                <span>🏆</span>
+                <span>لوحة المتعلمين</span>
+            </button>
+
+            <!-- زر الشهادة -->
+            <button type="button" onclick="openCertificateModal()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
+                <span>📜</span>
+                <span>شهادتي</span>
+            </button>
+
+            <!-- زر شرح الطريقة -->
+            <button type="button" onclick="toggleHelpModal(true)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1">
+                <span>📖</span>
+                <span>القصة</span>
+            </button>
+
+            <!-- عداد النقاط -->
+            <div class="bg-emerald-100 border-2 border-emerald-400 px-3 py-1.5 rounded-2xl flex items-center gap-1.5">
+                <span class="text-lg">⭐</span>
+                <span class="font-black text-emerald-800 text-base sm:text-lg" id="score-display">٠</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- منطقة اللعب الرئيسية -->
+    <main class="w-full max-w-4xl my-4 flex flex-col items-center gap-4">
+
+        <!-- بطاقة المسألة الرياضية -->
+        <div class="w-full bg-white rounded-3xl shadow-xl p-4 sm:p-6 border-b-4 border-amber-400 text-center relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-2">
+                <span class="bg-amber-100 text-amber-800 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full">
+                    أوجد ناتج الضرب باستخدام حكاية اليدين
+                </span>
+                <span id="progress-badge" class="bg-indigo-100 text-indigo-800 font-extrabold text-xs sm:text-sm px-3.5 py-1 rounded-full border border-indigo-300">
+                    الجملة ١ من ١٠
+                </span>
+            </div>
+            
+            <!-- الجملة الرياضية من اليمين إلى اليسار (العوامل يمين والناتج يسار) -->
+            <div class="flex items-center justify-center gap-3 sm:gap-5 text-4xl sm:text-6xl font-black text-slate-800 my-1" dir="rtl">
+                <span id="num1-display" class="bg-sky-100 text-sky-700 px-5 py-2 rounded-2xl border-2 border-sky-300 shadow-inner">٧</span>
+                <span class="text-amber-500">×</span>
+                <span id="num2-display" class="bg-purple-100 text-purple-700 px-5 py-2 rounded-2xl border-2 border-purple-300 shadow-inner">٨</span>
+                <span class="text-slate-400">=</span>
+                <span id="result-placeholder" class="bg-slate-100 text-slate-400 px-5 py-2 rounded-2xl border-2 border-dashed border-slate-300 min-w-[80px]">؟</span>
+            </div>
+
+            <!-- شريط التوجيه الذكي -->
+            <div id="instruction-banner" class="mt-3 bg-sky-50 border border-sky-200 text-sky-900 px-4 py-2 rounded-2xl text-sm sm:text-base font-bold transition-all">
+                الخطوة ١: نيّم العيال (اطوِ الأصابع) من <span class="text-amber-600 underline">٦ حتى الرقم المطلوب</span> في كل يد! 😴
+            </div>
+        </div>
+
+        <!-- منطقة اليدين التفاعلية (SVG) -->
+        <div class="w-full bg-white/80 backdrop-blur-sm rounded-3xl p-3 sm:p-6 shadow-lg border-2 border-white flex flex-col items-center">
+            
+            <div class="w-full grid grid-cols-2 gap-2 sm:gap-8 items-center justify-items-center">
+                
+                <!-- اليد اليسرى (تمثل الرقم الأول) -->
+                <div class="flex flex-col items-center w-full">
+                    <span class="bg-sky-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-2 shadow">
+                        البيت الأول (نيّم حتى <span id="hand1-target">٧</span>)
+                    </span>
+                    <svg viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto drop-shadow-md overflow-visible" id="left-hand-svg">
+                        <!-- راحة اليد -->
+                        <path d="M 65 150 C 55 190, 75 245, 130 245 C 185 245, 200 195, 195 150 L 185 120 L 75 120 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M 100 185 Q 130 175 155 195" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                        
+                        <!-- ١٠: الإبهام -->
+                        <g class="finger-group" data-hand="1" data-val="10" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="28" y="115" width="34" height="75" rx="17" transform="rotate(-35 45 150)" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="34" y="128" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-lg" x="42" y="152" text-anchor="middle" fill="#7c2d12">١٠</text>
+                        </g>
+                        <!-- ٩: السبابة -->
+                        <g class="finger-group" data-hand="1" data-val="9" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="68" y="35" width="30" height="95" rx="15" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="83" y="54" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="83" y="80" text-anchor="middle" fill="#7c2d12">٩</text>
+                        </g>
+                        <!-- ٨: الوسطى -->
+                        <g class="finger-group" data-hand="1" data-val="8" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="103" y="20" width="30" height="108" rx="15" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="118" y="40" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="118" y="66" text-anchor="middle" fill="#7c2d12">٨</text>
+                        </g>
+                        <!-- ٧: البنصر -->
+                        <g class="finger-group" data-hand="1" data-val="7" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="138" y="32" width="30" height="96" rx="15" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="153" y="52" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="153" y="78" text-anchor="middle" fill="#7c2d12">٧</text>
+                        </g>
+                        <!-- ٦: الخنصر -->
+                        <g class="finger-group" data-hand="1" data-val="6" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="172" y="55" width="28" height="78" rx="14" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="186" y="74" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="186" y="98" text-anchor="middle" fill="#7c2d12">٦</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <!-- اليد اليمنى (تمثل الرقم الثاني) -->
+                <div class="flex flex-col items-center w-full">
+                    <span class="bg-purple-600 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full mb-2 shadow">
+                        البيت الثاني (نيّم حتى <span id="hand2-target">٨</span>)
+                    </span>
+                    <svg viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto drop-shadow-md overflow-visible" id="right-hand-svg">
+                        <!-- راحة اليد -->
+                        <path d="M 65 150 C 60 195, 75 245, 130 245 C 185 245, 205 190, 195 150 L 185 120 L 75 120 Z" fill="#fed7aa" stroke="#c2410c" stroke-width="4" stroke-linejoin="round"/>
+                        <path d="M 105 195 Q 130 175 160 185" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+                        
+                        <!-- ٦: الخنصر -->
+                        <g class="finger-group" data-hand="2" data-val="6" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="60" y="55" width="28" height="78" rx="14" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="74" y="74" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="74" y="98" text-anchor="middle" fill="#7c2d12">٦</text>
+                        </g>
+                        <!-- ٧: البنصر -->
+                        <g class="finger-group" data-hand="2" data-val="7" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="92" y="32" width="30" height="96" rx="15" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="107" y="52" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="107" y="78" text-anchor="middle" fill="#7c2d12">٧</text>
+                        </g>
+                        <!-- ٨: الوسطى -->
+                        <g class="finger-group" data-hand="2" data-val="8" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="127" y="20" width="30" height="108" rx="15" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="142" y="40" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="142" y="66" text-anchor="middle" fill="#7c2d12">٨</text>
+                        </g>
+                        <!-- ٩: السبابة -->
+                        <g class="finger-group" data-hand="2" data-val="9" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="162" y="35" width="30" height="95" rx="15" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="177" y="54" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-xl" x="177" y="80" text-anchor="middle" fill="#7c2d12">٩</text>
+                        </g>
+                        <!-- ١٠: الإبهام -->
+                        <g class="finger-group" data-hand="2" data-val="10" onclick="toggleFinger(this)">
+                            <rect class="finger-shape" x="198" y="115" width="34" height="75" rx="17" transform="rotate(35 215 150)" fill="#fdba74" stroke="#c2410c" stroke-width="4"/>
+                            <text class="finger-status" x="226" y="128" text-anchor="middle">👀</text>
+                            <text class="finger-label font-black text-lg" x="218" y="152" text-anchor="middle" fill="#7c2d12">١٠</text>
+                        </g>
+                    </svg>
+                </div>
+
+            </div>
+
+            <!-- زر المساعدة التلقائية لطي الأصابع أو التحقق -->
+            <div class="mt-3 flex flex-wrap justify-center gap-3">
+                <button type="button" id="check-hands-btn" onclick="verifyHands()" class="btn-3d bg-amber-500 hover:bg-amber-600 text-white font-extrabold px-6 py-2.5 rounded-2xl text-base sm:text-lg flex items-center gap-2">
+                    <span>😴</span>
+                    <span>تأكد من نوم العيال</span>
+                </button>
+                <button type="button" id="auto-fold-btn" onclick="autoFoldHands()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-2xl text-sm sm:text-base">
+                    نيّمهم تلقائياً 🪄
+                </button>
+            </div>
+        </div>
+
+        <!-- لوحة الحساب التفاعلية -->
+        <div id="calculation-panel" class="w-full bg-white rounded-3xl p-4 sm:p-6 shadow-xl border-2 border-emerald-200 transition-all opacity-50 pointer-events-none">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                
+                <!-- ١. مكافأة النائمين (المغلقة) -->
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-center">
+                    <div class="text-xs sm:text-sm font-bold text-amber-800 mb-1">١️⃣ مكافأة النائمين 😴🎁</div>
+                    <div class="text-xs text-amber-700 mb-2">كل إصبع نام له مكافأة ١٠</div>
+                    <div class="flex items-center justify-center gap-2 text-lg font-black text-amber-900">
+                        <span id="closed-count-display">٠</span>
+                        <span>× ١٠ =</span>
+                        <input type="text" inputmode="numeric" id="tens-input" placeholder="؟" class="w-20 text-center bg-white border-2 border-amber-400 rounded-xl py-1 text-xl font-black focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <!-- ٢. مضاربة الصاحيين (المفتوحة) -->
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-center">
+                    <div class="text-xs sm:text-sm font-bold text-sky-800 mb-1">٢️⃣ مضاربة الصاحيين 👀💥</div>
+                    <div class="text-xs text-sky-700 mb-2">العيال الصاحيين يتضاربون (×)</div>
+                    <div class="flex items-center justify-center gap-2 text-lg font-black text-sky-900" dir="rtl">
+                        <span id="open1-display">٥</span>
+                        <span>×</span>
+                        <span id="open2-display">٥</span>
+                        <span>=</span>
+                        <input type="text" inputmode="numeric" id="ones-input" placeholder="؟" class="w-20 text-center bg-white border-2 border-sky-400 rounded-xl py-1 text-xl font-black focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    </div>
+                </div>
+
+                <!-- ٣. الناتج النهائي -->
+                <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 text-center">
+                    <div class="text-xs sm:text-sm font-bold text-emerald-800 mb-1">٣️⃣ المجموع الكلي 🏆</div>
+                    <div class="text-xs text-emerald-700 mb-2">المكافآت + المضاربة</div>
+                    <div class="flex items-center justify-center gap-2">
+                        <input type="text" inputmode="numeric" id="final-input" placeholder="الناتج" class="w-28 text-center bg-white border-2 border-emerald-500 rounded-xl py-1.5 text-2xl font-black text-emerald-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="checkFinalAnswer()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black px-4 py-2 rounded-xl text-base">
+                            تأكيد!
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- صندوق رسائل التنبيه المخصص -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-content" class="bg-slate-800 text-white font-bold px-6 py-3 rounded-2xl shadow-2xl border-2 border-slate-600 text-center text-sm sm:text-base">
+            رسالة تنبيه
+        </div>
+    </div>
+
+    <!-- نافذة النجاح والاحتفال -->
+    <div id="win-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-amber-400 animate-pop">
+            <div class="text-6xl mb-3" id="win-emoji">🎉🏆🎉</div>
+            <h2 class="text-3xl font-black text-emerald-600 mb-2" id="win-title">إجابة عبقرية!</h2>
+            <div id="win-explanation" class="text-slate-600 font-bold text-lg mb-6 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+                ٦ × ٦ = ٣٦
+            </div>
+            <div class="flex flex-col gap-2.5">
+                <button type="button" id="next-question-btn" onclick="closeWinAndNext()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3.5 rounded-2xl text-xl">
+                    المسألة التالية 🚀
+                </button>
+                <button type="button" id="win-cert-btn" onclick="document.getElementById('win-modal').classList.add('hidden'); openCertificateModal();" class="btn-3d w-full bg-amber-400 hover:bg-amber-500 text-amber-950 font-black py-2.5 rounded-2xl text-base hidden">
+                    استلم شهادتك الآن 📜🏅
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة شرح الطريقة (قصة اللعبة) -->
+    <div id="help-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-right shadow-2xl border-4 border-sky-400 animate-pop max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h2 class="text-2xl font-black text-sky-900">📖 حكاية العيال الصاحيين والنائمين!</h2>
+                <button type="button" onclick="toggleHelpModal(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-black w-9 h-9 rounded-full">✕</button>
+            </div>
+            
+            <div class="space-y-3 text-slate-700 font-medium text-sm sm:text-base leading-relaxed">
+                <p class="bg-sky-50 p-3 rounded-2xl border border-sky-200">
+                    <strong class="text-sky-800">١. أسماء العيال (الأصابع):</strong> في كل بيت (يد)، العيال مرقمون من الخنصر إلى الإبهام بالأرقام: <span class="font-black text-sky-700">٦، ٧، ٨، ٩، ١٠</span>.
+                </p>
+                <p class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
+                    <strong class="text-amber-800">٢. وقت النوم 😴:</strong> مثلاً في مسألة <span class="font-black" dir="rtl">٧ × ٨</span>:
+                    <br>• في البيت الأول نُنيّم العيال من ٦ إلى ٧ (ينام ٢).
+                    <br>• في البيت الثاني نُنيّم العيال من ٦ إلى ٨ (ينام ٣).
+                </p>
+                <p class="bg-purple-50 p-3 rounded-2xl border border-purple-200">
+                    <strong class="text-purple-800">٣. المكافأة والمضاربة:</strong>
+                    <br>• <span class="font-bold text-amber-700">العيال النائمين (المغلقة) 🎁:</span> مؤدبون! كل واحد يأخذ مكافأة <span class="font-black">١٠</span>. (٥ نائمين × ١٠ = <span class="font-black">٥٠</span>).
+                    <br>• <span class="font-bold text-sky-700">العيال الصاحيين (المفتوحة) 💥:</span> شقيّون يتضاربون مع بعض! (٣ صاحيين × ٢ صاحيين = <span class="font-black">٦</span>).
+                </p>
+                <p class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 text-center font-black text-emerald-800 text-lg">
+                    المجموع الكلي: ٥٠ + ٦ = ٥٦ ✨
+                </p>
+            </div>
+
+            <button type="button" onclick="toggleHelpModal(false)" class="btn-3d w-full mt-5 bg-sky-500 hover:bg-sky-600 text-white font-black py-3 rounded-2xl text-lg">
+                فهمت الحكاية، لنلعب! 👍
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة إدخال اسم المتعلم -->
+    <div id="name-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl border-4 border-sky-400 animate-pop">
+            <div class="text-5xl mb-2">🎒✨</div>
+            <h2 class="text-2xl font-black text-sky-900 mb-1">مرحباً بك في حكاية الضرب!</h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-bold mb-4">مدرسة الإبداع للطفولة المبكرة</p>
+            <input type="text" id="student-name-input" placeholder="اكتب اسمك الجميل هنا..." onkeydown="if(event.key==='Enter') saveStudentName()" class="w-full text-center bg-sky-50 border-2 border-sky-300 rounded-2xl py-3 px-4 text-lg font-black text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500 mb-4">
+            <button type="button" onclick="saveStudentName()" class="btn-3d w-full bg-emerald-500 hover:bg-emerald-600 text-white font-black py-3 rounded-2xl text-lg">
+                ابدأ اللعب والتحدي 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة لوحة المتعلمين والنتائج -->
+    <div id="leaderboard-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 text-right shadow-2xl border-4 border-indigo-400 animate-pop max-h-[88vh] flex flex-col">
+            <div class="flex justify-between items-center mb-3 border-b pb-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-indigo-900">🏆 لوحة شرف المتعلمين</h2>
+                    <p class="text-xs text-slate-500 font-bold">مدرسة الإبداع للطفولة المبكرة</p>
+                </div>
+                <button type="button" onclick="toggleLeaderboardModal(false)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-black w-9 h-9 rounded-full">✕</button>
+            </div>
+            
+            <div class="overflow-y-auto flex-1 space-y-2 pr-1" id="leaderboard-list">
+                <!-- يتم تعبئتها تلقائياً -->
+            </div>
+
+            <div class="mt-4 pt-3 border-t flex justify-between items-center gap-2">
+                <button type="button" onclick="openNameModal(); toggleLeaderboardModal(false);" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-bold px-4 py-2 rounded-xl text-sm">
+                    + متعلم جديد
+                </button>
+                <button type="button" onclick="toggleLeaderboardModal(false)" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-5 py-2 rounded-xl text-sm">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة شهادة التقدير (مناسبة للجنسين) -->
+    <div id="certificate-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl animate-pop my-auto">
+            <!-- إطار الشهادة القابل للطباعة -->
+            <div id="certificate-print-area" class="relative bg-gradient-to-br from-amber-50 via-white to-sky-50 border-8 border-double border-amber-400 rounded-2xl p-5 sm:p-8 text-center overflow-hidden">
+                <div class="flex justify-between items-start text-xs sm:text-sm font-black text-sky-900 mb-4 border-b-2 border-amber-200 pb-3">
+                    <div class="text-right">
+                        <div>المملكة العربية السعودية</div>
+                        <div>وزارة التعليم</div>
+                        <div class="text-sky-700">مدرسة الإبداع للطفولة المبكرة</div>
+                    </div>
+                    <div class="text-3xl sm:text-4xl">🌟🎓🌟</div>
+                    <div class="text-left text-amber-700">
+                        <div>شهادة تفوق وإبداع</div>
+                        <div>في مهارات الرياضيات</div>
+                    </div>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-black text-amber-600 mb-2">شهادة شكر وتقدير</h2>
+                <p class="text-slate-600 font-bold text-sm sm:text-base mb-3">تُمنح هذه الشهادة بكل فخر واعتزاز للمبدع / ـة:</p>
+                
+                <div id="cert-student-name" class="inline-block bg-white border-2 border-dashed border-sky-400 text-sky-900 text-2xl sm:text-3xl font-black px-8 py-2 rounded-2xl mb-4 shadow-sm">
+                    بطل الرياضيات
+                </div>
+
+                <p class="text-slate-700 font-bold text-sm sm:text-base leading-relaxed max-w-lg mx-auto mb-5">
+                    وذلك لإتقانه/ـا مهارة <span class="text-amber-700 font-black">الضرب بالأصابع (حكاية العيال الصاحيين والنائمين)</span> وحصوله/ـا على مجموع نقاط متميز قدره <span id="cert-score" class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg font-black">٠</span> نقطة. نتمنى لك دوام التفوق والنجاح!
+                </p>
+
+                <!-- التواقيع الرسمية -->
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t-2 border-amber-200 text-sm sm:text-base font-black text-slate-800">
+                    <div>
+                        <div class="text-xs text-slate-500 mb-1">معلمة المادة</div>
+                        <div class="text-sky-900">أ. فاطمة شنيمر</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 mb-1">مديرة المدرسة</div>
+                        <div class="text-sky-900">أ. غادة أبو راسين</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم بالشهادة -->
+            <div class="mt-4 flex flex-wrap justify-center gap-3 no-print">
+                <button type="button" onclick="window.print()" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-black px-6 py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
+                    <span>🖨️</span>
+                    <span>طباعة / حفظ الشهادة</span>
+                </button>
+                <button type="button" onclick="toggleCertificateModal(false)" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-6 py-2.5 rounded-2xl text-sm sm:text-base">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // قائمة الجمل المطلوبة كاملة (١٠ جمل)
+        const requiredPairs = [
+            [6, 6],
+            [6, 7],
+            [6, 8],
+            [6, 9],
+            [7, 7],
+            [7, 8],
+            [7, 9],
+            [8, 8],
+            [8, 9],
+            [9, 9]
+        ];
+        let currentIndex = 0;
+
+        // حالة اللعبة
+        let num1 = 6;
+        let num2 = 6;
+        let score = 0;
+        let solvedCount = 0;
+        let handsVerified = false;
+        let currentStudent = "بطل الإبداع";
+        let studentsRecords = [];
+        try {
+            studentsRecords = JSON.parse(localStorage.getItem('ibdaa_multiplication_scores') || '[]');
+        } catch (e) {
+            studentsRecords = [];
+        }
+
+        // دالة تحويل الأرقام الإنجليزية إلى أرقام عربية شرقية (٠١٢٣٤٥٦٧٨٩)
+        function toEastern(val) {
+            const easternDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(val).replace(/\d/g, d => easternDigits[d]);
+        }
+
+        // دالة قراءة الأرقام سواء أدخلها اللاعب شرقية أو إنجليزية
+        function parseArabicNumber(str) {
+            if (!str) return NaN;
+            const map = {
+                '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+                '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9'
+            };
+            const normalized = String(str).trim().replace(/[٠-٩]/g, ch => map[ch]);
+            return parseInt(normalized, 10);
+        }
+
+        // توليد أصوات تفاعلية بسيطة باستخدام Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'tap') {
+                    osc.frequency.setValueAtTime(420, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(280, audioCtx.currentTime + 0.08);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(130, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.2);
+                }
+            } catch (e) {}
+        }
+
+        // عرض رسالة تنبيه أنيقة
+        let toastTimeout;
+        function showToast(msg, type = 'info') {
+            const box = document.getElementById('toast-box');
+            const content = document.getElementById('toast-content');
+            content.textContent = msg;
+
+            content.className = 'font-bold px-6 py-3 rounded-2xl shadow-2xl border-2 text-center text-sm sm:text-base ';
+            if (type === 'error') {
+                content.className += 'bg-rose-600 text-white border-rose-300';
+            } else if (type === 'success') {
+                content.className += 'bg-emerald-600 text-white border-emerald-300';
+            } else {
+                content.className += 'bg-slate-800 text-white border-slate-600';
+            }
+
+            box.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // إدارة اسم المتعلم ولوحة الشرف
+        function openNameModal() {
+            const modal = document.getElementById('name-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('student-name-input').focus(), 100);
+        }
+
+        function saveStudentName() {
+            const inputEl = document.getElementById('student-name-input');
+            const nameVal = inputEl ? inputEl.value.trim() : "";
+            if (!nameVal) {
+                showToast("⚠️ فضلاً اكتب اسمك أولاً يا بطل!", "error");
+                return;
+            }
+            currentStudent = nameVal;
+            document.getElementById('current-student-badge').textContent = currentStudent;
+            
+            const existing = studentsRecords.find(s => s.name === currentStudent);
+            if (existing) {
+                score = existing.score;
+                solvedCount = existing.solved || 0;
+            } else {
+                score = 0;
+                solvedCount = 0;
+                studentsRecords.push({ name: currentStudent, score: 0, solved: 0 });
+                saveRecordsToStorage();
+            }
+            document.getElementById('score-display').textContent = toEastern(score);
+
+            const modal = document.getElementById('name-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            playSound('success');
+            showToast(`أهلاً بك يا ${currentStudent}! هيا نبدأ 🌟`, "success");
+        }
+
+        function saveRecordsToStorage() {
+            const idx = studentsRecords.findIndex(s => s.name === currentStudent);
+            if (idx !== -1) {
+                studentsRecords[idx].score = score;
+                studentsRecords[idx].solved = solvedCount;
+            } else {
+                studentsRecords.push({ name: currentStudent, score: score, solved: solvedCount });
+            }
+            studentsRecords.sort((a, b) => b.score - a.score);
+            try {
+                localStorage.setItem('ibdaa_multiplication_scores', JSON.stringify(studentsRecords));
+            } catch (e) {}
+        }
+
+        function toggleLeaderboardModal(show) {
+            const modal = document.getElementById('leaderboard-modal');
+            if (show) {
+                renderLeaderboard();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboard-list');
+            if (studentsRecords.length === 0) {
+                list.innerHTML = `<div class="text-center text-slate-400 py-6 font-bold">لا توجد نتائج مسجلة بعد، كن أول الأبطال!</div>`;
+                return;
+            }
+            list.innerHTML = studentsRecords.map((st, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '⭐';
+                const highlight = st.name === currentStudent ? 'bg-amber-50 border-amber-400' : 'bg-slate-50 border-slate-200';
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-2xl border-2 ${highlight}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xl">${medal}</span>
+                            <div>
+                                <div class="font-black text-slate-800 text-sm sm:text-base">${st.name}</div>
+                                <div class="text-xs text-slate-500 font-bold">المسائل المنجزة: ${toEastern(st.solved || 0)}</div>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-100 text-emerald-800 font-black px-3 py-1 rounded-xl text-sm sm:text-base">
+                            ${toEastern(st.score)} نقطة
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCertificateModal() {
+            document.getElementById('cert-student-name').textContent = currentStudent;
+            document.getElementById('cert-score').textContent = toEastern(score);
+            toggleCertificateModal(true);
+        }
+
+        function toggleCertificateModal(show) {
+            const modal = document.getElementById('certificate-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // تحديث رمز النوم والصحو فوق الإصبع
+        function updateFingerStatusEmoji(el) {
+            const statusText = el.querySelector('.finger-status');
+            if (statusText) {
+                statusText.textContent = el.classList.contains('folded') ? '😴' : '👀';
+            }
+        }
+
+        // طي أو فتح الإصبع عند النقر عليه
+        function toggleFinger(el) {
+            if (handsVerified) {
+                showToast("الأصابع مضبوطة! أكمل الحساب في الأسفل 👇");
+                return;
+            }
+            playSound('tap');
+            el.classList.toggle('folded');
+            updateFingerStatusEmoji(el);
+            updateLiveCounts();
+        }
+
+        // تحديث الأرقام الحية للأصابع المفتوحة والمغلقة
+        function updateLiveCounts() {
+            const hand1Folded = document.querySelectorAll('.finger-group[data-hand="1"].folded').length;
+            const hand2Folded = document.querySelectorAll('.finger-group[data-hand="2"].folded').length;
+            const totalClosed = hand1Folded + hand2Folded;
+            const hand1Open = 5 - hand1Folded;
+            const hand2Open = 5 - hand2Folded;
+
+            document.getElementById('closed-count-display').textContent = toEastern(totalClosed);
+            document.getElementById('open1-display').textContent = toEastern(hand1Open);
+            document.getElementById('open2-display').textContent = toEastern(hand2Open);
+        }
+
+        // التحقق من صحة طي الأصابع
+        function verifyHands() {
+            const h1Fingers = document.querySelectorAll('.finger-group[data-hand="1"]');
+            const h2Fingers = document.querySelectorAll('.finger-group[data-hand="2"]');
+
+            let h1Correct = true;
+            h1Fingers.forEach(f => {
+                const val = parseInt(f.dataset.val);
+                const shouldFold = val <= num1;
+                if (f.classList.contains('folded') !== shouldFold) h1Correct = false;
+            });
+
+            let h2Correct = true;
+            h2Fingers.forEach(f => {
+                const val = parseInt(f.dataset.val);
+                const shouldFold = val <= num2;
+                if (f.classList.contains('folded') !== shouldFold) h2Correct = false;
+            });
+
+            if (h1Correct && h2Correct) {
+                playSound('success');
+                handsVerified = true;
+                const panel = document.getElementById('calculation-panel');
+                panel.classList.remove('opacity-50', 'pointer-events-none');
+                panel.classList.add('ring-4', 'ring-emerald-300');
+
+                document.getElementById('instruction-banner').innerHTML = 
+                    `أحسنت! 👏 الآن احسب <span class="text-amber-600">مكافأة النائمين (× ١٠)</span> + <span class="text-sky-600">مضاربة الصاحيين</span> في الأسفل!`;
+                
+                document.getElementById('check-hands-btn').classList.add('hidden');
+                document.getElementById('auto-fold-btn').classList.add('hidden');
+                document.getElementById('tens-input').focus();
+                showToast("ممتاز! نام العيال المطلوبون بنجاح 😴✨", "success");
+            } else {
+                playSound('error');
+                const banner = document.getElementById('instruction-banner');
+                banner.classList.add('animate-shake', 'bg-rose-100', 'text-rose-800');
+                setTimeout(() => banner.classList.remove('animate-shake', 'bg-rose-100', 'text-rose-800'), 500);
+                
+                if (!h1Correct) {
+                    showToast(`تأكد من البيت الأول: نيّم الأصابع من ٦ إلى ${toEastern(num1)} فقط!`, "error");
+                } else {
+                    showToast(`تأكد من البيت الثاني: نيّم الأصابع من ٦ إلى ${toEastern(num2)} فقط!`, "error");
+                }
+            }
+        }
+
+        // زر الطي التلقائي للمساعدة
+        function autoFoldHands() {
+            document.querySelectorAll('.finger-group').forEach(f => {
+                const hand = parseInt(f.dataset.hand);
+                const val = parseInt(f.dataset.val);
+                const target = hand === 1 ? num1 : num2;
+                if (val <= target) {
+                    f.classList.add('folded');
+                } else {
+                    f.classList.remove('folded');
+                }
+                updateFingerStatusEmoji(f);
+            });
+            updateLiveCounts();
+            verifyHands();
+        }
+
+        // التحقق من الإجابة النهائية
+        function checkFinalAnswer() {
+            const closedCount = (num1 - 5) + (num2 - 5);
+            const expectedTens = closedCount * 10;
+            const open1 = 10 - num1;
+            const open2 = 10 - num2;
+            const expectedOnes = open1 * open2;
+            const expectedTotal = num1 * num2;
+
+            const userTens = parseArabicNumber(document.getElementById('tens-input').value);
+            const userOnes = parseArabicNumber(document.getElementById('ones-input').value);
+            const userTotal = parseArabicNumber(document.getElementById('final-input').value);
+
+            if (userTens !== expectedTens) {
+                playSound('error');
+                showToast(`راجع مكافأة النائمين: ${toEastern(closedCount)} نائمين × ١٠ = ${toEastern(expectedTens)}`, "error");
+                document.getElementById('tens-input').focus();
+                return;
+            }
+
+            if (userOnes !== expectedOnes) {
+                playSound('error');
+                showToast(`راجع مضاربة الصاحيين: ${toEastern(open1)} × ${toEastern(open2)} = ${toEastern(expectedOnes)}`, "error");
+                document.getElementById('ones-input').focus();
+                return;
+            }
+
+            if (userTotal !== expectedTotal) {
+                playSound('error');
+                showToast(`راجع المجموع الكلي: ${toEastern(expectedTens)} + ${toEastern(expectedOnes)} = ؟`, "error");
+                document.getElementById('final-input').focus();
+                return;
+            }
+
+            // الإجابة صحيحة بالكامل!
+            playSound('success');
+            score += 10;
+            solvedCount += 1;
+            document.getElementById('score-display').textContent = toEastern(score);
+            saveRecordsToStorage();
+
+            const resPlaceholder = document.getElementById('result-placeholder');
+            resPlaceholder.textContent = toEastern(expectedTotal);
+            resPlaceholder.className = "bg-emerald-500 text-white px-5 py-2 rounded-2xl border-2 border-emerald-600 shadow-md";
+
+            document.getElementById('win-explanation').innerHTML = `
+                <div class="text-2xl font-black text-slate-800 mb-2" dir="rtl">${toEastern(num1)} × ${toEastern(num2)} = <span class="text-emerald-600">${toEastern(expectedTotal)}</span></div>
+                <div class="text-sm text-slate-600">
+                    😴 مكافأة النائمين: ${toEastern(closedCount)} × ١٠ = <b>${toEastern(expectedTens)}</b><br>
+                    💥 مضاربة الصاحيين: ${toEastern(open1)} × ${toEastern(open2)} = <b>${toEastern(expectedOnes)}</b><br>
+                    🏆 المجموع: ${toEastern(expectedTens)} + ${toEastern(expectedOnes)} = <b>${toEastern(expectedTotal)}</b>
+                </div>
+            `;
+
+            const isCompletedAll = (currentIndex + 1 >= requiredPairs.length);
+            const modal = document.getElementById('win-modal');
+            const winTitle = document.getElementById('win-title');
+            const nextBtn = document.getElementById('next-question-btn');
+            const certBtn = document.getElementById('win-cert-btn');
+
+            if (isCompletedAll) {
+                winTitle.textContent = "أنجزت جميع الجمل العشر! 🎓";
+                certBtn.classList.remove('hidden');
+                nextBtn.textContent = "إعادة التحدي من البداية 🔄";
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                // فتح الشهادة تلقائياً بعد لحظة احتفالية قصيرة
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    openCertificateModal();
+                }, 1800);
+            } else {
+                winTitle.textContent = `أحسنت! أنجزت ${toEastern(currentIndex + 1)} من ١٠`;
+                certBtn.classList.add('hidden');
+                nextBtn.textContent = "المسألة التالية 🚀";
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeWinAndNext() {
+            const modal = document.getElementById('win-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentIndex = (currentIndex + 1) % requiredPairs.length;
+            loadQuestionByIndex(currentIndex);
+        }
+
+        // تحميل الجملة حسب ترتيبها في القائمة العشرية
+        function loadQuestionByIndex(idx) {
+            const [next1, next2] = requiredPairs[idx];
+            num1 = next1;
+            num2 = next2;
+
+            document.getElementById('progress-badge').textContent = `الجملة ${toEastern(idx + 1)} من ١٠`;
+            document.getElementById('num1-display').textContent = toEastern(num1);
+            document.getElementById('num2-display').textContent = toEastern(num2);
+            document.getElementById('hand1-target').textContent = toEastern(num1);
+            document.getElementById('hand2-target').textContent = toEastern(num2);
+
+            const resPlaceholder = document.getElementById('result-placeholder');
+            resPlaceholder.textContent = "؟";
+            resPlaceholder.className = "bg-slate-100 text-slate-400 px-5 py-2 rounded-2xl border-2 border-dashed border-slate-300 min-w-[80px]";
+
+            // إعادة فتح جميع الأصابع
+            handsVerified = false;
+            document.querySelectorAll('.finger-group').forEach(f => {
+                f.classList.remove('folded');
+                updateFingerStatusEmoji(f);
+            });
+            updateLiveCounts();
+
+            // إعادة ضبط لوحة الحساب
+            const panel = document.getElementById('calculation-panel');
+            panel.classList.add('opacity-50', 'pointer-events-none');
+            panel.classList.remove('ring-4', 'ring-emerald-300');
+
+            document.getElementById('tens-input').value = '';
+            document.getElementById('ones-input').value = '';
+            document.getElementById('final-input').value = '';
+
+            document.getElementById('check-hands-btn').classList.remove('hidden');
+            document.getElementById('auto-fold-btn').classList.remove('hidden');
+            document.getElementById('instruction-banner').innerHTML = 
+                `الخطوة ١: نيّم العيال (اطوِ الأصابع) من <span class="text-amber-600 underline">٦ حتى الرقم المطلوب</span> في كل يد! 😴`;
+        }
+
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('help-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // تحويل الأرقام المدخلة إلى أرقام شرقية تلقائياً أثناء الكتابة + دعم زر Enter
+        ['tens-input', 'ones-input', 'final-input'].forEach((id, idx, arr) => {
+            const el = document.getElementById(id);
+            el.addEventListener('input', () => {
+                el.value = toEastern(el.value.replace(/[^0-9٠-٩]/g, ''));
+            });
+            el.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    if (idx < arr.length - 1) {
+                        document.getElementById(arr[idx + 1]).focus();
+                    } else {
+                        checkFinalAnswer();
+                    }
+                }
+            });
+        });
+
+        // بدء اللعبة عند تحميل الصفحة
+        window.onload = function() {
+            currentIndex = 0;
+            loadQuestionByIndex(0);
+            openNameModal();
+        };
+    </script>
+</body>
+</html>
